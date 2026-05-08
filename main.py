@@ -4,7 +4,7 @@ import cv2
 import numba
 import numpy as np
 
-UPSCALE = 2
+UPSCALE = 3
 
 C = 4 / 9  # optimal mean-square target
 B = 2 / 3 - 0.0001  # optimal upper bound = sqrt(C)
@@ -59,7 +59,7 @@ def main():
 
     res_hq = get_obf_image(img)
     h, w, _ = img.shape
-    res_lq = cv2.resize(res_hq, (w // 3, h // 3), cv2.INTER_AREA)
+    res_lq = cv2.resize(res_hq, (w, h), cv2.INTER_AREA)
 
     cv2.imwrite('result_hq.png', res_hq)
     cv2.imwrite('result_lq.png', res_lq)
