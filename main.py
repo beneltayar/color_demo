@@ -38,8 +38,8 @@ def main():
     res_hq = get_obf_image(img)
     res_lq = cv2.resize(res_hq, (640, 360), cv2.INTER_AREA)
 
-    cv2.imwrite('result_hq.jpg', res_hq)
-    cv2.imwrite('result_lq.jpg', res_lq)
+    cv2.imwrite('result_hq.png', res_hq)
+    cv2.imwrite('result_lq.png', res_lq)
 
 
 if __name__ == '__main__':
