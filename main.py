@@ -36,7 +36,8 @@ def main():
     img = cv2.imread('croc.jpg')
 
     res_hq = get_obf_image(img)
-    res_lq = cv2.resize(res_hq, (640, 360), cv2.INTER_AREA)
+    h, w, _ = img.shape
+    res_lq = cv2.resize(res_hq, (w // 3, h // 3), cv2.INTER_AREA)
 
     cv2.imwrite('result_hq.png', res_hq)
     cv2.imwrite('result_lq.png', res_lq)
