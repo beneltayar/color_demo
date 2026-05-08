@@ -16,9 +16,10 @@ env/
 .vscode/
 *.iml
 
-# Output images
+# Output images / videos
 result_*.jpg
 result_*.png
+result_*.mp4
 
 # Numba cache
 __numba_cache__/
