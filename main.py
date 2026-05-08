@@ -4,13 +4,20 @@ import cv2
 import numba
 import numpy as np
 
-A = 4 / 9 + 0.0001  # optimal lower bound
-B = 2 / 3 - 0.0001  # optimal upper bound
+UPSCALE = 2
+
 C = 4 / 9  # optimal mean-square target
+B = 2 / 3 - 0.0001  # optimal upper bound = sqrt(C)
+if UPSCALE == 3:
+    A = 4 / 9 + 0.0001  # optimal lower bound
+elif UPSCALE == 2:
+    A = math.sqrt(2) / 3 + 0.0001  # sqrt(2*C)/2
+else:
+    raise ValueError(f'unsupported UPSCALE={UPSCALE}')
 
 
 @numba.njit(fastmath=True)
-def _generate(arr: np.ndarray) -> list[float]:
+def _generate_3x(arr: np.ndarray) -> np.ndarray:
     res = np.empty((arr.size, 9), dtype=np.float64)
     tmp = np.empty(9, dtype=np.float64)
     for i, x in enumerate(arr):
@@ -22,13 +29,28 @@ def _generate(arr: np.ndarray) -> list[float]:
     return res
 
 
+@numba.njit(fastmath=True)
+def _generate_2x(arr: np.ndarray) -> np.ndarray:
+    res = np.empty((arr.size, 4), dtype=np.float64)
+    tmp = np.empty(4, dtype=np.float64)
+    for i, x in enumerate(arr):
+        spread = math.sqrt(C - x * x)
+        q = x - spread  # 2 copies
+        p = x + spread  # 2 copies
+        tmp[:] = (q, p, p, q)
+        res[i, :] = tmp
+    return res
+
+
 def get_obf_image(img):
     h, w, _ = img.shape
+    k = UPSCALE
     arr_p = ((img / 256) * (B - A)) + A
     assert ((A <= arr_p) & (arr_p <= B)).all()
-    res = _generate(arr_p.reshape(-1, 3).T.reshape(-1))
-    res = res.reshape(3, h, w, 3, 3)
-    res = res.transpose(1, 3, 2, 4, 0).reshape(h * 3, w * 3, 3) ** 2
+    flat = arr_p.reshape(-1, 3).T.reshape(-1)
+    gen = _generate_3x if k == 3 else _generate_2x
+    res = gen(flat).reshape(3, h, w, k, k)
+    res = res.transpose(1, 3, 2, 4, 0).reshape(h * k, w * k, 3) ** 2
     return (res * 256).astype(np.uint8)
 
 
